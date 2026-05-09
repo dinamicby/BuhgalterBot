@@ -66,6 +66,10 @@ strict = true
 plugins = ["pydantic.mypy"]
 python_version = "3.12"
 
+[[tool.mypy.overrides]]
+module = ["openpyxl", "openpyxl.*", "docx", "docx.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
