@@ -55,6 +55,8 @@ ignore = ["S101"]  # assert in tests is fine
 "tests/integration/test_repos_companies.py" = ["RUF001"]  # intentional Cyrillic in test data
 "migrations/**/*.py" = ["E501"]
 "scripts/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic user-facing text
+"buhgalterbot/bot/keyboards/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic UI text
+"buhgalterbot/bot/handlers/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic UI text
 
 [tool.mypy]
 strict = true
