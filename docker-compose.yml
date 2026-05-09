@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: buhg-postgres
+    env_file: .env
+    environment:
+      POSTGRES_USER: buh
+      POSTGRES_PASSWORD: buh
+      POSTGRES_DB: buh
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "buh"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: buhg-redis
+    volumes:
+      - redis_data:/data
+
+  migrate:
+    build: .
+    command: alembic upgrade head
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    restart: "no"
+
+  bot:
+    build: .
+    command: python -m buhgalterbot.bot
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    env_file: .env
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: python -m buhgalterbot.worker
+    environment:
+      SCHEDULER_ENABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    env_file: .env
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  redis_data:

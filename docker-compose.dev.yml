@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: buh
+      POSTGRES_PASSWORD: buh
+      POSTGRES_DB: buh
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+volumes:
+  pg_data:
