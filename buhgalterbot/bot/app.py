@@ -43,7 +43,9 @@ def register_handlers(dp: Dispatcher) -> None:
     from buhgalterbot.bot.handlers import common as common_handler
     from buhgalterbot.bot.handlers import start as start_handler
     from buhgalterbot.bot.handlers.admin import companies as admin_companies
+    from buhgalterbot.bot.handlers.admin import counterparties as admin_cp
 
     dp.include_router(start_handler.router)
     dp.include_router(common_handler.router)
     dp.include_router(admin_companies.router)
+    dp.include_router(admin_cp.router)
