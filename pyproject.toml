@@ -60,6 +60,7 @@ ignore = ["S101"]  # assert in tests is fine
 "scripts/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic user-facing text
 "buhgalterbot/bot/keyboards/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic UI text
 "buhgalterbot/bot/handlers/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic UI text
+"buhgalterbot/bot/views.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic UI text
 
 [tool.mypy]
 strict = true
@@ -68,6 +69,10 @@ python_version = "3.12"
 
 [[tool.mypy.overrides]]
 module = ["openpyxl", "openpyxl.*", "docx", "docx.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["apscheduler", "apscheduler.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
