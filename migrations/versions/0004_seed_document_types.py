@@ -4,6 +4,7 @@ Revision ID: 0004
 Revises: 0003
 Create Date: 2026-05-08
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -17,13 +18,13 @@ branch_labels = None
 depends_on = None
 
 DOC_TYPES = [
-    ("TTN1",     "ТТН-1",                       "N_A"),  # noqa: RUF001
-    ("TN2",      "ТН-2",                        "N_A"),  # noqa: RUF001
-    ("ESCF_IN",  "ЭСЧФ входящий",               "IN"),
-    ("ESCF_OUT", "ЭСЧФ исходящий",              "OUT"),
-    ("AKT_VR",   "Акт выполненных работ",        "N_A"),
-    ("INVOICE",  "Счёт-фактура",                "N_A"),
-    ("OTHER",    "Прочее",                      "N_A"),
+    ("TTN1", "ТТН-1", "N_A"),  # noqa: RUF001
+    ("TN2", "ТН-2", "N_A"),  # noqa: RUF001
+    ("ESCF_IN", "ЭСЧФ входящий", "IN"),
+    ("ESCF_OUT", "ЭСЧФ исходящий", "OUT"),
+    ("AKT_VR", "Акт выполненных работ", "N_A"),
+    ("INVOICE", "Счёт-фактура", "N_A"),
+    ("OTHER", "Прочее", "N_A"),
 ]
 
 
@@ -39,5 +40,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DELETE FROM document_types WHERE code IN "
-               "('TTN1','TN2','ESCF_IN','ESCF_OUT','AKT_VR','INVOICE','OTHER')")
+    op.execute(
+        "DELETE FROM document_types WHERE code IN "
+        "('TTN1','TN2','ESCF_IN','ESCF_OUT','AKT_VR','INVOICE','OTHER')"
+    )

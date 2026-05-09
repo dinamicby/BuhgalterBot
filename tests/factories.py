@@ -21,7 +21,9 @@ def _next() -> int:
 def make_company(**overrides: object) -> Company:
     n = _next()
     defaults: dict[str, object] = {
-        "slug": f"co_{n}", "name": f"ООО Test {n}", "unp": f"10000{n:04d}"[-9:],
+        "slug": f"co_{n}",
+        "name": f"ООО Test {n}",
+        "unp": f"10000{n:04d}"[-9:],
     }
     defaults.update(overrides)
     return Company(**defaults)

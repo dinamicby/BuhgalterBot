@@ -1,3 +1,4 @@
+import dataclasses
 from datetime import date
 from decimal import Decimal
 
@@ -9,7 +10,7 @@ from buhgalterbot.core.domain.extraction import ExtractionResult
 
 def test_extraction_result_is_immutable():
     r = ExtractionResult(doc_type=DocTypeCode.TTN1, confidence=0.9)
-    with pytest.raises(Exception):  # frozen dataclass raises FrozenInstanceError
+    with pytest.raises(dataclasses.FrozenInstanceError):
         r.confidence = 0.5  # type: ignore[misc]
 
 

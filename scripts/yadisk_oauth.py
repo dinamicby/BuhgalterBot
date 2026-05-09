@@ -56,7 +56,10 @@ def main() -> int:
 
     write_token(token)
     print(f"\n✓ Токен записан в {ENV_PATH}")
-    print("  Проверь подключение: python -c 'import yadisk; print(yadisk.YaDisk(token=...).check_token())'")
+    print(
+        "  Проверь подключение: "
+        "python -c 'import yadisk; print(yadisk.YaDisk(token=...).check_token())'"
+    )
     return 0
 
 

@@ -27,9 +27,7 @@ class ChecklistItem(Base, TimestampMixin):
         Enum("specific", "count", name="checklist_kind", create_type=False),
         nullable=False,
     )
-    document_type_id: Mapped[int] = mapped_column(
-        ForeignKey("document_types.id"), nullable=False
-    )
+    document_type_id: Mapped[int] = mapped_column(ForeignKey("document_types.id"), nullable=False)
     counterparty_id: Mapped[int | None] = mapped_column(ForeignKey("counterparties.id"))
     min_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     description: Mapped[str] = mapped_column(String(512), nullable=False, default="")

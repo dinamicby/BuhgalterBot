@@ -5,7 +5,12 @@ from collections.abc import AsyncIterator, Iterator
 
 import pytest
 from pytest_postgresql import factories
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 # Сетевой Postgres для интеграционных тестов; локально — docker-compose.dev.yml.
 # postgresql_noproc — подключается к уже запущенному Postgres (не запускает pg_ctl).
@@ -29,10 +34,7 @@ def event_loop() -> Iterator[asyncio.AbstractEventLoop]:
 @pytest.fixture
 async def async_engine(postgresql) -> AsyncIterator[AsyncEngine]:
     info = postgresql.info
-    dsn = (
-        f"postgresql+asyncpg://{info.user}:{info.password}"
-        f"@{info.host}:{info.port}/{info.dbname}"
-    )
+    dsn = f"postgresql+asyncpg://{info.user}:{info.password}@{info.host}:{info.port}/{info.dbname}"
     engine = create_async_engine(dsn, echo=False, pool_pre_ping=True)
     yield engine
     await engine.dispose()

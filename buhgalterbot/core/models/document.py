@@ -24,21 +24,31 @@ from buhgalterbot.core.models.base import Base, SoftDeleteMixin, TimestampMixin
 class Document(Base, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "documents"
     __table_args__ = (
-        Index("ix_documents_company_period_active", "company_id", "period",
-              postgresql_where="deleted_at IS NULL"),
+        Index(
+            "ix_documents_company_period_active",
+            "company_id",
+            "period",
+            postgresql_where="deleted_at IS NULL",
+        ),
         Index(
             "uq_documents_company_tg_unique_active",
-            "company_id", "tg_file_unique_id",
-            unique=True, postgresql_where="deleted_at IS NULL",
+            "company_id",
+            "tg_file_unique_id",
+            unique=True,
+            postgresql_where="deleted_at IS NULL",
         ),
         Index(
             "uq_documents_company_sha_active",
-            "company_id", "content_sha256",
-            unique=True, postgresql_where="deleted_at IS NULL",
+            "company_id",
+            "content_sha256",
+            unique=True,
+            postgresql_where="deleted_at IS NULL",
         ),
-        Index("ix_documents_extraction_status",
-              "extraction_status",
-              postgresql_where="extraction_status IN ('pending','manual','failed')"),
+        Index(
+            "ix_documents_extraction_status",
+            "extraction_status",
+            postgresql_where="extraction_status IN ('pending','manual','failed')",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

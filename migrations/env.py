@@ -6,10 +6,10 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
 
+import buhgalterbot.core.models  # noqa: F401  -- re-export, populates Base.metadata
 from buhgalterbot.config import Settings
 from buhgalterbot.core.db import build_engine
 from buhgalterbot.core.models import Base
-import buhgalterbot.core.models  # noqa: F401  -- re-export, populates Base.metadata
 
 config = context.config
 if config.config_file_name is not None:

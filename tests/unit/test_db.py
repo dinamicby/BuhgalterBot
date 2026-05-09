@@ -13,5 +13,6 @@ async def test_session_factory_yields_session(async_engine):
     factory = build_session_factory(async_engine)
     async with factory() as s:
         from sqlalchemy import text
+
         v = await s.execute(text("SELECT 42"))
         assert v.scalar_one() == 42

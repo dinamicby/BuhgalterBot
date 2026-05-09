@@ -13,7 +13,8 @@ class Counterparty(Base, TimestampMixin):
     __table_args__ = (
         Index(
             "uq_counterparties_company_unp_active",
-            "company_id", "unp",
+            "company_id",
+            "unp",
             unique=True,
             postgresql_where="archived_at IS NULL",
         ),

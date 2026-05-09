@@ -53,6 +53,7 @@ ignore = ["S101"]  # assert in tests is fine
 "tests/**/*.py" = ["S105","S106"]  # secrets in tests
 "tests/factories.py" = ["RUF001"]  # intentional Cyrillic in test data
 "migrations/**/*.py" = ["E501"]
+"scripts/**/*.py" = ["RUF001","RUF002","RUF003"]  # intentional Cyrillic user-facing text
 
 [tool.mypy]
 strict = true

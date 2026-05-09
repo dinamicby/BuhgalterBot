@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from buhgalterbot.config import Settings
 
@@ -23,7 +24,13 @@ def test_settings_loads_minimum_required(monkeypatch):
     assert s.yadisk_quota_warn_percent == 80
 
 
-def test_settings_fails_without_required(monkeypatch):
+def test_settings_fails_without_required(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)  # no .env in tmp_path
     monkeypatch.delenv("BOT_TOKEN", raising=False)
-    with pytest.raises(Exception):
+    monkeypatch.delenv("ADMIN_TG_IDS", raising=False)
+    monkeypatch.delenv("POSTGRES_DSN", raising=False)
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("YADISK_TOKEN", raising=False)
+    with pytest.raises(ValidationError):
         Settings()  # type: ignore[call-arg]
