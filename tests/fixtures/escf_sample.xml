@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issuance xmlns="urn:portal:nalog:gov:by:invoice">
+  <general>
+    <number>EX-12345</number>
+    <dateIssuance>2026-04-12</dateIssuance>
+    <documentType>STANDARD</documentType>
+  </general>
+  <provider>
+    <unp>100000001</unp>
+    <name>ООО Ромашка</name>
+  </provider>
+  <recipient>
+    <unp>192345678</unp>
+    <name>ИП Иванов И.И.</name>
+  </recipient>
+  <totals>
+    <totalCostVat>1500.00</totalCostVat>
+    <totalVat>250.00</totalVat>
+  </totals>
+</issuance>
