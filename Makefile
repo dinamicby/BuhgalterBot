@@ -5,10 +5,11 @@ install:
 
 lint:
 	ruff check .
+	ruff format --check .
 	mypy buhgalterbot
 
 format:
-	black .
+	ruff format .
 	ruff check --fix .
 
 test:
