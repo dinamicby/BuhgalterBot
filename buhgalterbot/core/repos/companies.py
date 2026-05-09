@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from buhgalterbot.core.models import Company
@@ -34,3 +34,15 @@ class CompaniesRepo:
         company.unp = unp
         await self.session.flush()
         return company
+
+    async def has_documents(self, company_id: int) -> bool:
+        from buhgalterbot.core.models import Document  # local import to avoid cycle
+        stmt = (
+            select(func.count(Document.id))
+            .where(Document.company_id == company_id, Document.deleted_at.is_(None))
+        )
+        return ((await self.session.execute(stmt)).scalar_one() or 0) > 0
+
+    async def delete(self, company: Company) -> None:
+        await self.session.delete(company)
+        await self.session.flush()

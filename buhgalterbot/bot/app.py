@@ -42,6 +42,8 @@ def register_middlewares(
 def register_handlers(dp: Dispatcher) -> None:
     from buhgalterbot.bot.handlers import common as common_handler
     from buhgalterbot.bot.handlers import start as start_handler
+    from buhgalterbot.bot.handlers.admin import companies as admin_companies
 
     dp.include_router(start_handler.router)
     dp.include_router(common_handler.router)
+    dp.include_router(admin_companies.router)
