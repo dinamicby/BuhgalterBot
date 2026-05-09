@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from buhgalterbot.core.models import Company, Counterparty
+from buhgalterbot.core.models import Company, Counterparty, User
 
 # Inline-клавиатуры наполняются по мере добавления handler'ов.
 # Соглашение по callback_data: префикс 'мнемоника:аргументы' через ':'.
@@ -75,3 +75,60 @@ def confirm_yes_no(yes_data: str, no_data: str) -> InlineKeyboardMarkup:
             ]
         ]
     )
+
+
+def users_list(pending: list[User], active: list[User]) -> InlineKeyboardMarkup:
+    rows: list[list[InlineKeyboardButton]] = []
+    if pending:
+        rows.append([
+            InlineKeyboardButton(text=f"⏳ Pending ({len(pending)})", callback_data="noop")
+        ])
+        for u in pending:
+            label = u.full_name or f"id:{u.telegram_id}"
+            rows.append([
+                InlineKeyboardButton(
+                    text=f"🔴 {label}",
+                    callback_data=f"admin:user:open:{u.id}",
+                )
+            ])
+    if active:
+        rows.append([
+            InlineKeyboardButton(text=f"✓ Активные ({len(active)})", callback_data="noop")
+        ])
+        for u in active:
+            rows.append([
+                InlineKeyboardButton(
+                    text=u.full_name or f"id:{u.telegram_id}",
+                    callback_data=f"admin:user:open:{u.id}",
+                )
+            ])
+    if not rows:
+        rows = [[InlineKeyboardButton(text="Пусто", callback_data="noop")]]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def companies_checkbox(
+    companies: list[Company],
+    selected: set[int],
+    user_id: int,
+) -> InlineKeyboardMarkup:
+    rows: list[list[InlineKeyboardButton]] = []
+    for c in companies:
+        mark = "☑" if c.id in selected else "☐"
+        rows.append([
+            InlineKeyboardButton(
+                text=f"{mark} {c.name}",
+                callback_data=f"admin:user:link:toggle:{user_id}:{c.id}",
+            )
+        ])
+    rows.append([
+        InlineKeyboardButton(
+            text="✓ Подтвердить",
+            callback_data=f"admin:user:link:save:{user_id}",
+        ),
+        InlineKeyboardButton(
+            text="❌ Отмена",
+            callback_data=f"admin:user:link:cancel:{user_id}",
+        ),
+    ])
+    return InlineKeyboardMarkup(inline_keyboard=rows)

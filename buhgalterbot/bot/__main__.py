@@ -14,6 +14,7 @@ from buhgalterbot.bot.app import (
 from buhgalterbot.config import Settings
 from buhgalterbot.core.db import build_engine, build_session_factory
 from buhgalterbot.core.logging import configure_logging
+from buhgalterbot.core.services.active_company import ActiveCompanyService
 
 
 async def main() -> None:
@@ -29,12 +30,14 @@ async def main() -> None:
     bot = build_bot(settings)
     dp = build_dispatcher(settings, redis)
 
+    active_company_svc = ActiveCompanyService(redis)
+
     register_middlewares(dp, settings, session_factory)
     register_handlers(dp)
 
     log.info("bot.starting", admin_ids=settings.admin_tg_ids)
     try:
-        await dp.start_polling(bot, settings=settings)
+        await dp.start_polling(bot, settings=settings, active_company_svc=active_company_svc)
     finally:
         await bot.session.close()
         await redis.aclose()
