@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+from datetime import date as _date
+from decimal import Decimal, InvalidOperation
+
 import structlog
 from aiogram import Bot, F, Router
+from aiogram.filters import StateFilter
+from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
+from sqlalchemy import select
 from sqlalchemy import text as sql_text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from buhgalterbot.bot.fsm import Upload
+from buhgalterbot.bot.keyboards import inline as inline_kb
 from buhgalterbot.bot.views import render_document_card
+from buhgalterbot.core.models import DocumentType
 from buhgalterbot.core.repos.documents import DocumentsRepo
 from buhgalterbot.core.services.yadisk import YadiskService
 
@@ -90,3 +99,105 @@ async def cb_delete(cq: CallbackQuery, session: AsyncSession) -> None:
     await repo.soft_delete(d)
     await cq.message.edit_text(f"✓ Документ #{d.id} удалён.")
     await cq.answer()
+
+
+@router.callback_query(F.data.startswith("doc:edit:"))
+async def cb_edit(
+    cq: CallbackQuery, state: FSMContext, session: AsyncSession,
+) -> None:
+    if cq.message is None or not isinstance(cq.message, Message) or cq.data is None:
+        return
+    parts = cq.data.split(":")
+    # Forms: doc:edit:menu:<id>  or  doc:edit:<field>:<id>
+    if parts[2] == "menu":
+        doc_id = int(parts[3])
+        await cq.message.edit_reply_markup(reply_markup=inline_kb.doc_edit_menu(doc_id))
+        await cq.answer()
+        return
+    field, doc_id_s = parts[2], parts[3]
+    doc_id = int(doc_id_s)
+    if field == "type":
+        await cq.message.edit_reply_markup(
+            reply_markup=inline_kb.doc_type_picker(doc_id),
+        )
+        await cq.answer()
+        return
+    # text input for other fields
+    await state.set_state(Upload.editing_field)
+    await state.update_data(doc_id=doc_id, field=field)
+    field_labels = {
+        "cp_unp": "УНП контрагента (9 цифр)",
+        "cp_name": "название контрагента",
+        "number": "номер документа",
+        "date": "дату документа (YYYY-MM-DD)",
+        "total": "сумму и (опционально) НДС через пробел",
+    }
+    await cq.message.answer(
+        f"Введите {field_labels.get(field, field)} или /cancel:"
+    )
+    await cq.answer()
+
+
+@router.callback_query(F.data.startswith("doc:set_type:"))
+async def cb_set_type(
+    cq: CallbackQuery, session: AsyncSession,
+) -> None:
+    if cq.message is None or not isinstance(cq.message, Message) or cq.data is None:
+        return
+    parts = cq.data.split(":")
+    doc_id = int(parts[2])
+    code = parts[3]
+    d = await DocumentsRepo(session).get_active(doc_id)
+    if d is None:
+        await cq.answer("Не найден.", show_alert=True)
+        return
+    stmt = select(DocumentType).where(DocumentType.code == code)
+    dt = (await session.execute(stmt)).scalar_one_or_none()
+    if dt is None:
+        await cq.answer("Тип не найден.", show_alert=True)
+        return
+    d.doc_type_id = dt.id
+    await session.flush()
+    text, kb = render_document_card(d)
+    await cq.message.edit_text(text, reply_markup=kb)
+    await cq.answer("Тип обновлён.")
+
+
+@router.message(StateFilter(Upload.editing_field))
+async def on_edit_text(
+    message: Message, state: FSMContext, session: AsyncSession,
+) -> None:
+    data = await state.get_data()
+    field = str(data["field"])
+    doc_id = int(data["doc_id"])
+    d = await DocumentsRepo(session).get_active(doc_id)
+    if d is None:
+        await state.clear()
+        await message.answer("Документ исчез.")
+        return
+    text = (message.text or "").strip()
+    try:
+        if field == "cp_unp":
+            if not text.isdigit() or len(text) != 9:
+                raise ValueError("УНП = 9 цифр")
+            d.counterparty_unp = text
+        elif field == "cp_name":
+            d.counterparty_name = text
+        elif field == "number":
+            d.doc_number = text
+        elif field == "date":
+            d.doc_date = _date.fromisoformat(text)
+        elif field == "total":
+            parts = text.replace(",", ".").split()
+            d.total_amount = Decimal(parts[0])
+            if len(parts) > 1:
+                d.vat_amount = Decimal(parts[1])
+        else:
+            raise ValueError(f"unknown field: {field}")
+    except (ValueError, InvalidOperation) as e:
+        await message.answer(f"Ошибка: {e}. Попробуйте ещё раз или /cancel.")
+        return
+    await session.flush()
+    await state.clear()
+    text_card, kb = render_document_card(d)
+    await message.answer(text_card, reply_markup=kb)

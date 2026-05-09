@@ -7,6 +7,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from buhgalterbot.bot.middlewares.auth import AuthMiddleware
+from buhgalterbot.bot.middlewares.rate_limit import UploadRateLimitMiddleware
 from buhgalterbot.bot.middlewares.session import SessionMiddleware
 from buhgalterbot.config import Settings
 
@@ -31,12 +32,15 @@ def register_middlewares(
     dp: Dispatcher,
     settings: Settings,
     session_factory: async_sessionmaker[AsyncSession],
+    redis: Redis,
 ) -> None:
     auth = AuthMiddleware(settings)
     sess = SessionMiddleware(session_factory)
+    rate = UploadRateLimitMiddleware(redis, limit_per_minute=10)
     for observer in (dp.message, dp.callback_query, dp.my_chat_member):
         observer.middleware(auth)
         observer.middleware(sess)
+    dp.message.middleware(rate)
 
 
 def register_handlers(dp: Dispatcher) -> None:

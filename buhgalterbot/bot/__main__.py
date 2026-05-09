@@ -40,7 +40,7 @@ async def main() -> None:
         base_path=settings.yadisk_base_path,
     )
 
-    register_middlewares(dp, settings, session_factory)
+    register_middlewares(dp, settings, session_factory, redis)
     register_handlers(dp)
 
     log.info("bot.starting", admin_ids=settings.admin_tg_ids)

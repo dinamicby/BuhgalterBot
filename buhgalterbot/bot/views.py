@@ -39,7 +39,7 @@ def render_document_card(
             InlineKeyboardButton(text="⬇ Скачать", callback_data=f"doc:dl:{doc.id}"),
         ],
         [
-            InlineKeyboardButton(text="✏️ Изменить", callback_data=f"doc:edit:{doc.id}"),
+            InlineKeyboardButton(text="✏️ Изменить", callback_data=f"doc:edit:menu:{doc.id}"),
             InlineKeyboardButton(text="🗑 Удалить", callback_data=f"doc:del:{doc.id}"),
         ],
     ])

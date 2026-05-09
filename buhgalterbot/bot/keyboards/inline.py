@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+from buhgalterbot.core.domain.enums import DocTypeCode
 from buhgalterbot.core.models import Company, Counterparty, User
 
 # Inline-клавиатуры наполняются по мере добавления handler'ов.
@@ -104,6 +105,29 @@ def users_list(pending: list[User], active: list[User]) -> InlineKeyboardMarkup:
             ])
     if not rows:
         rows = [[InlineKeyboardButton(text="Пусто", callback_data="noop")]]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def doc_edit_menu(doc_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Тип", callback_data=f"doc:edit:type:{doc_id}")],
+        [InlineKeyboardButton(text="Контрагент УНП", callback_data=f"doc:edit:cp_unp:{doc_id}")],
+        [InlineKeyboardButton(
+            text="Контрагент название", callback_data=f"doc:edit:cp_name:{doc_id}"
+        )],
+        [InlineKeyboardButton(text="Номер", callback_data=f"doc:edit:number:{doc_id}")],
+        [InlineKeyboardButton(text="Дата YYYY-MM-DD", callback_data=f"doc:edit:date:{doc_id}")],
+        [InlineKeyboardButton(text="Сумма / НДС", callback_data=f"doc:edit:total:{doc_id}")],
+        [InlineKeyboardButton(text="⬅ Назад", callback_data=f"doc:view:{doc_id}")],
+    ])
+
+
+def doc_type_picker(doc_id: int) -> InlineKeyboardMarkup:
+    rows = [
+        [InlineKeyboardButton(text=t.value, callback_data=f"doc:set_type:{doc_id}:{t.value}")]
+        for t in DocTypeCode
+    ]
+    rows.append([InlineKeyboardButton(text="⬅ Назад", callback_data=f"doc:edit:menu:{doc_id}")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
