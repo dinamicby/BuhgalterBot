@@ -95,9 +95,15 @@ async def cb_save(
     if u is None:
         await cq.answer("Не найден.", show_alert=True)
         return
+    linked = list(await UserCompanyRepo(session).companies_for_user(u.id))
+    if not linked:
+        await cq.answer(
+            "Сначала выберите хотя бы одну компанию.",
+            show_alert=True,
+        )
+        return
     if u.status == UserStatus.PENDING.value:
         await UsersRepo(session).set_status(u, UserStatus.ACTIVE)
-    linked = list(await UserCompanyRepo(session).companies_for_user(u.id))
     text_linked = ", ".join(c.name for c in linked) if linked else "(нет)"
     await cq.message.edit_text(
         f"✓ {u.full_name or u.telegram_id} привязан к: {text_linked}"

@@ -9,6 +9,7 @@ from aiogram.types import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from buhgalterbot.bot.keyboards import admin as admin_kb
 from buhgalterbot.bot.keyboards import user as user_kb
 from buhgalterbot.core.repos.user_company import UserCompanyRepo
 from buhgalterbot.core.repos.users import UsersRepo
@@ -17,12 +18,16 @@ from buhgalterbot.core.services.active_company import ActiveCompanyService
 router = Router(name="company_switch")
 
 
-@router.message(F.text.startswith("🏢"))
+@router.message(F.text.startswith("🏢") & (F.text != admin_kb.BTN_COMPANIES))
 async def on_switch(
     message: Message,
     session: AsyncSession,
     active_company_svc: ActiveCompanyService,
+    is_admin: bool,
 ) -> None:
+    # extra defense: if we're somehow called for an admin in admin mode, skip
+    if is_admin:
+        return
     if message.from_user is None:
         return
     u = await UsersRepo(session).get_by_tg(message.from_user.id)

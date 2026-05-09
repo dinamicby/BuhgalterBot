@@ -69,3 +69,37 @@ async def on_help(message: Message) -> None:
         "Чтобы загрузить — просто отправьте мне файл (PDF, фото, XML, docx, xlsx).\n"
         "Команды: /start /cancel"
     )
+
+
+@router.message(F.text == user_kb.BTN_CHECKLIST)
+async def on_checklist_stub(message: Message) -> None:
+    await message.answer(
+        "📋 Чек-лист пока не реализован — появится в следующей итерации (M3)."
+    )
+
+
+@router.message(F.text == admin_kb.BTN_REMINDERS)
+async def on_reminders_stub(message: Message, is_admin: bool) -> None:
+    if not is_admin:
+        return
+    await message.answer(
+        "🔔 Напоминания пока не реализованы — появятся в следующей итерации (M3)."
+    )
+
+
+@router.message(F.text == admin_kb.BTN_EXPORT)
+async def on_export_stub(message: Message, is_admin: bool) -> None:
+    if not is_admin:
+        return
+    await message.answer(
+        "📤 Экспорт пока не реализован — появится в следующей итерации (M4)."
+    )
+
+
+@router.message(F.text == admin_kb.BTN_SETTINGS)
+async def on_settings_stub(message: Message, is_admin: bool) -> None:
+    if not is_admin:
+        return
+    await message.answer(
+        "⚙️ Настройки пока не реализованы — появятся в финальной итерации (M5)."
+    )
